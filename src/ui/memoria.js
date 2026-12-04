@@ -1,7 +1,7 @@
-// Ausência de memória: compara P(T > x) com P(T - s > x | T > s) em dados reais, simulados (Exponencial) e um contraexemplo (Gama).
+// Teste da memória: compara P(T > x) com P(T - s > x | T > s) em dados reais e simulados (Exponencial).
 import { $, $$, css, fmt, fmtInt, pct, slider } from './util.js';
 import { quadro, linha, legenda, ligar } from './graf.js';
-import { mulberry32, semente, sortearExp, sortearGamaInt } from '../core/rng.js';
+import { mulberry32, semente, sortearExp } from '../core/rng.js';
 import { wilson, ordenar } from '../core/estat.js';
 import { t as tr, onLang } from './i18n.js';
 
@@ -19,7 +19,7 @@ export function iniciarMemoria(S) {
     const sem = semente($('#mem-semente').value), chave = fonte + sem;
     if (!cache[chave]) {
       const r = mulberry32(sem), a = new Float64Array(N);
-      for (let i = 0; i < N; i++) a[i] = fonte === 'exp' ? sortearExp(r(), S.mu) : sortearGamaInt(r, 3, S.mu);
+      for (let i = 0; i < N; i++) a[i] = sortearExp(r(), S.mu);
       cache = { [chave]: ordenar(a) };
     }
     return cache[chave];
@@ -34,9 +34,8 @@ export function iniciarMemoria(S) {
       .map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
     const dentro = pu >= lo && pu <= hi;
     $('#mem-leitura').textContent = ns < 30 ? tr('mem.l.poucos')
-      : fonte === 'gama' ? (dentro ? tr('mem.l.gama.dentro') : tr(pc < pu ? 'mem.l.gama.menor' : 'mem.l.gama.maior', { s: s(), pc: pct(pc, 1), pu: pct(pu, 1) }))
-        : dentro ? tr('mem.l.sem', { pc: pct(pc, 1), pu: pct(pu, 1), s: s(), t: t() })
-          : tr('mem.l.peq', { pc: pct(pc, 1), pu: pct(pu, 1), d: fmt(Math.abs(pc - pu) * 100, 1) });
+      : dentro ? tr('mem.l.sem', { pc: pct(pc, 1), pu: pct(pu, 1), s: s(), t: t() })
+        : tr('mem.l.peq', { pc: pct(pc, 1), pu: pct(pu, 1), d: fmt(Math.abs(pc - pu) * 100, 1) });
     desenhar();
   }
   function desenhar() {

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mulberry32, sortearExp } from '../src/core/rng.js';
-import { MODELOS, lgamma, poissonPmf, poissonCdf, logVerossimilhanca, aic } from '../src/core/dist.js';
-import { media, indiceDispersao, estatisticaKS, pontosQQ, ordenar, quantil, chegadas, contarPorJanela, condicional, wilson, faixaDispersaoNula } from '../src/core/estat.js';
+import { MODELOS, lgamma, poissonPmf, poissonCdf } from '../src/core/dist.js';
+import { media, indiceDispersao, pontosQQ, ordenar, quantil, chegadas, contarPorJanela, condicional, wilson, faixaDispersaoNula } from '../src/core/estat.js';
 import { carregarDados } from '../src/core/dados.js';
 import { lerJson, lerDados, perto } from './util.js';
 
@@ -27,19 +27,11 @@ test('lgamma confere com scipy.special.gammaln', () => {
 });
 
 for (const [nome, ref] of Object.entries(R.modelos)) {
-  const M = MODELOS[nome] ?? (nome === 'Gama3' ? MODELOS.Gama : MODELOS.Weibull);
+  const M = MODELOS[nome];
   test(`${nome}: pdf, cdf e quantil conferem com scipy`, () => {
     ref.xs.forEach((x, i) => { perto(M.cdf(x, ref.par), ref.cdf[i], 1e-9, `cdf(${x})`); perto(M.pdf(x, ref.par), ref.pdf[i], 1e-9, `pdf(${x})`); });
     ref.ps.forEach((p, i) => perto(M.ppf(p, ref.par), ref.ppf[i], 1e-8, `ppf(${p})`));
   });
-  if (ref.aic !== undefined) {
-    test(`${nome}: log-verossimilhança, AIC e estatística KS dos dados reais conferem com o Python`, () => {
-      const ll = logVerossimilhanca(M, ref.par, D.intervalos);
-      perto(ll, ref.loglik, 1e-9, 'loglik');
-      perto(aic(ll, M.k), ref.aic, 1e-9, 'AIC');
-      perto(estatisticaKS(ordenar(D.intervalos), (x) => M.cdf(x, ref.par)), ref.ks, 1e-9, 'KS');
-    });
-  }
 }
 
 test('Poisson: pmf e cdf conferem com scipy', () => {
@@ -60,10 +52,6 @@ test('contagem por janela a partir dos intervalos confere com o Python', () => {
     assert.equal(c.length, ref.n);
     perto(media(c), ref.media, 1e-12); perto(indiceDispersao(c), ref.indice, 1e-12);
   }
-});
-
-test('KS dos dados contra a Exponencial confere com resumo.json (0,00793)', () => {
-  perto(estatisticaKS(ordenar(D.intervalos), (x) => MODELOS.Exponencial.cdf(x, [media(D.intervalos)])), R.dados.ks_exp, 1e-9);
 });
 
 test('QQ: quantis empíricos e do modelo conferem com resultados/qq_dados.csv', () => {

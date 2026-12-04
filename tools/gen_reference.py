@@ -12,7 +12,6 @@ from scipy import special, stats
 AQUI = Path(__file__).resolve().parent.parent
 RAIZ = AQUI.parent
 t = np.array(json.loads((AQUI / "data" / "intervalos.json").read_text())["intervalos"], dtype=float)
-res = json.loads((RAIZ / "resultados" / "resumo.json").read_text())
 
 
 def mulberry32(seed, n):
@@ -29,20 +28,14 @@ def mulberry32(seed, n):
 mu = t.mean()
 xs = [5.0, 60.0, 300.0, 598.0, 1200.0, 1800.0, 3600.0, 5400.0]
 ps = [0.01, 0.1, 0.5, 0.9, 0.99, 0.999]
-modelos = {"Exponencial": [mu], "Gama": [1.003740646656124, 595.5493987024715], "Weibull": [0.9970017741995376, 597.0060880645331]}
-dist = {"Exponencial": stats.expon(scale=mu), "Gama": stats.gamma(1.003740646656124, scale=595.5493987024715),
-        "Weibull": stats.weibull_min(0.9970017741995376, scale=597.0060880645331)}
-extra = {"Gama3": [3.0, 200.0, stats.gamma(3.0, scale=200.0)], "Weibull2": [2.0, 700.0, stats.weibull_min(2.0, scale=700.0)]}
+modelos = {"Exponencial": [mu]}
+dist = {"Exponencial": stats.expon(scale=mu)}
 ref = {"mulberry32": {str(s): mulberry32(s, 12) for s in (1, 42, 20261204)},
        "lgamma": {str(x): float(special.gammaln(x)) for x in (0.1, 0.5, 1, 2.5, 7, 30.5, 143.03)},
        "modelos": {}, "poisson": {}, "dados": {}}
 for nome, par in modelos.items():
     d = dist[nome]
     ref["modelos"][nome] = {"par": par, "xs": xs, "cdf": [float(d.cdf(x)) for x in xs], "pdf": [float(d.pdf(x)) for x in xs],
-                            "ps": ps, "ppf": [float(d.ppf(p)) for p in ps], "loglik": float(d.logpdf(t).sum()),
-                            "aic": float(2 * len(par) - 2 * d.logpdf(t).sum()), "ks": float(stats.kstest(t, d.cdf).statistic)}
-for nome, (k, s, d) in extra.items():
-    ref["modelos"][nome] = {"par": [k, s], "xs": xs, "cdf": [float(d.cdf(x)) for x in xs], "pdf": [float(d.pdf(x)) for x in xs],
                             "ps": ps, "ppf": [float(d.ppf(p)) for p in ps]}
 for m in (0.7, 6.0235, 30.0):
     ref["poisson"][str(m)] = {"pmf": [float(stats.poisson.pmf(k, m)) for k in range(0, 25)], "cdf": [float(stats.poisson.cdf(k, m)) for k in range(0, 25)]}
@@ -65,6 +58,5 @@ ref["dados"]["quantis_np"] = {str(p): float(np.quantile(t, p)) for p in (0.05, 0
 ref["dados"]["media_s"] = float(mu)
 ref["dados"]["n"] = int(len(t))
 ref["dados"]["condicional"] = {f"{s}_{tt}": {"n": int((t > s * 60).sum()), "p": float(((t > (s + tt) * 60).sum()) / (t > s * 60).sum())} for s, tt in ((10, 10), (20, 10), (30, 20))}
-ref["dados"]["ks_exp"] = res["ajuste"]["KS_obs"]
 (AQUI / "tests" / "reference.json").write_text(json.dumps(ref, separators=(",", ":")))
 print("ok", (AQUI / "tests" / "reference.json").stat().st_size // 1024, "KiB")

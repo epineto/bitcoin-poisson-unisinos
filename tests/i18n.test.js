@@ -53,7 +53,7 @@ test('o HTML tem as âncoras de seção exigidas e a navegação aponta para ela
 
 test('toda chave literal usada na interface (src/ui) existe nos dois dicionários', () => {
   const usadas = new Set();
-  const prefixos = 'ini|sim|int|con|mem|esp|dad|erro|g|u|modelo|dia|doc|nav|cab|lang|tema|rodape|og';
+  const prefixos = 'ini|sim|int|con|mem|esp|dad|erro|g|u|dia|doc|nav|cab|lang|tema|rodape|og';
   for (const f of readdirSync(url('src/ui/'))) {
     if (!f.endsWith('.js')) continue;
     const src = lerTexto('src/ui/' + f);
@@ -64,11 +64,10 @@ test('toda chave literal usada na interface (src/ui) existe nos dois dicionário
 });
 
 test('chaves construídas dinamicamente (prefixo + sufixo) existem nos dois dicionários', () => {
-  const dados = lerJson('data/hora_do_dia.json'), res = lerJson('data/resultados.json');
+  const dados = lerJson('data/hora_do_dia.json');
   const dinamicas = {
     'dia.': dados.dias,
     'dia.abv.': dados.dias,
-    'modelo.': res.modelos.map((m) => m.modelo),
     'dad.trat.': ['ordenar', 'descartar', 'trocar_por_1s'],
   };
   for (const [p, ss] of Object.entries(dinamicas)) for (const s of ss) { assert.ok(p + s in pt, 'PT: ' + p + s); assert.ok(p + s in en, 'EN: ' + p + s); }
@@ -79,7 +78,7 @@ test('nenhuma chave do dicionário fica sem uso (HTML ou JavaScript)', () => {
   const noHtml = new Set();
   for (const m of html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)) noHtml.add(m[1]);
   for (const m of html.matchAll(/data-i18n-attr="([^"]+)"/g)) m[1].split(';').forEach((p) => noHtml.add(p.split(':')[1]));
-  const dinamicos = /^(dia\.|modelo\.|dad\.trat\.)/;   // montadas com prefixo + sufixo (teste anterior)
+  const dinamicos = /^(dia\.|dad\.trat\.)/;   // montadas com prefixo + sufixo (teste anterior)
   const orfas = Object.keys(pt).filter((k) => !noHtml.has(k) && !js.includes(`'${k}'`) && !dinamicos.test(k) && !/^doc\./.test(k));
   assert.deepEqual(orfas, []);
 });
@@ -104,9 +103,7 @@ test('voz impessoal: nenhum texto em PT usa primeira pessoa (eu, nós, meu, noss
 
 test('o inglês não deixa palavras típicas do português nos textos', () => {
   const pt_tipico = /(\b(não|para|com|uma|dos|das|blocos|intervalos)\b|[ãçõ])/i;
-  const permitidos = new Set(['modelo.Log-normal']);
   for (const [k, v] of Object.entries(en)) {
-    if (permitidos.has(k)) continue;
     const texto = String(v).replace(/<[^>]+>/g, ' ').replace(/Epitácio|Unisinos|Capella/g, '');
     assert.ok(!pt_tipico.test(texto), `EN ${k}: parece português em "${texto}"`);
   }

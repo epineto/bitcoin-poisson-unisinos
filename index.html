@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Laboratório Bitcoin e Poisson: os blocos chegam ao acaso?</title>
-<meta name="description" content="Laboratório interativo de Probabilidade e Inferência Estatística: simule a chegada de blocos do Bitcoin, compare com 20 mil blocos reais e explore intervalos, contagens, ausência de memória e risco de espera longa. PPGCA/Unisinos.">
+<meta name="description" content="Laboratório interativo de Probabilidade e Inferência Estatística: simule a chegada de blocos da Rede Bitcoin, compare com 20 mil blocos reais e explore intervalos, contagens, o teste da memória e o risco de espera longa. PPGCA/Unisinos.">
 <meta name="theme-color" content="#1D2369">
 <meta name="author" content="Epitácio Vicente do Nascimento Neto">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -12,8 +12,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Laboratório Bitcoin e Poisson · Unisinos">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Os blocos do Bitcoin chegam como um processo de Poisson?" data-i18n-attr="content:og.titulo">
-<meta property="og:description" content="Simulador, histogramas, QQ-plot, contagem por janela, ausência de memória e risco de espera, com 20 mil blocos reais." data-i18n-attr="content:og.descricao">
+<meta property="og:title" content="Os blocos da Rede Bitcoin chegam como um processo de Poisson?" data-i18n-attr="content:og.titulo">
+<meta property="og:description" content="Simulador, histogramas, QQ-plot, contagem por janela, teste da memória e risco de espera, com 20 mil blocos reais." data-i18n-attr="content:og.descricao">
 <meta property="og:url" content="https://epineto.github.io/bitcoin-poisson-unisinos/">
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add('js'); try { var t = localStorage.getItem('bitcoin-poisson-tema'); document.documentElement.dataset.theme = (t === 'dark') ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
@@ -58,9 +58,9 @@
 <section id="inicio" class="sec" aria-labelledby="inicio-tit">
   <div class="hero"><div class="hero-in"><div>
     <img class="hero-logo" src="assets/logo_unisinos.png" alt="Unisinos" width="200" height="51">
-    <h2 id="inicio-tit" data-i18n="ini.titulo">Os blocos do Bitcoin chegam como um processo de Poisson?</h2>
+    <h2 id="inicio-tit" data-i18n="ini.titulo">Os blocos da Rede Bitcoin chegam como um processo de Poisson?</h2>
     <ul class="problema">
-      <li data-i18n-html="ini.p1">Em média, um novo bloco do Bitcoin aparece a cada <strong>10 minutos</strong>. Mas o momento exato de cada bloco parece <strong>sorteado</strong>: às vezes dois blocos saem em segundos, às vezes passa mais de uma hora sem nenhum.</li>
+      <li data-i18n-html="ini.p1">Em média, um novo bloco da Rede Bitcoin aparece a cada <strong>10 minutos</strong>. Mas o momento exato de cada bloco parece <strong>sorteado</strong>: às vezes dois blocos saem em segundos, às vezes passa mais de uma hora sem nenhum.</li>
       <li data-i18n-html="ini.p2">A pergunta deste trabalho é simples: esse “acaso” segue um modelo conhecido, o <strong>processo de Poisson</strong>? Se sim, os <strong>intervalos</strong> entre blocos seguem a distribuição <strong>Exponencial</strong> e a <strong>contagem</strong> por hora segue a <strong>Poisson</strong>.</li>
       <li data-i18n-html="ini.p3">Aqui é possível <strong>simular</strong> o processo, <strong>conferir</strong> com 20 mil blocos reais e ver onde o modelo acerta e onde falha.</li>
     </ul>
@@ -80,9 +80,9 @@
 
   <div class="grade3">
     <a class="atalho" href="#simulador"><strong data-i18n="ini.at.simulador.t">Simulador</strong><span data-i18n="ini.at.simulador.d">Blocos chegando ao vivo, histograma crescendo e a curva Exponencial por cima. Dá para trocar para a série real.</span></a>
-    <a class="atalho" href="#intervalos"><strong data-i18n="ini.at.intervalos.t">Intervalos</strong><span data-i18n="ini.at.intervalos.d">Histograma e QQ-plot dos intervalos reais; Exponencial, Gama ou Weibull, com AIC.</span></a>
+    <a class="atalho" href="#intervalos"><strong data-i18n="ini.at.intervalos.t">Intervalos</strong><span data-i18n="ini.at.intervalos.d">Histograma e QQ-plot dos intervalos reais contra a Exponencial, com média ajustável.</span></a>
     <a class="atalho" href="#contagem"><strong data-i18n="ini.at.contagem.t">Contagem</strong><span data-i18n="ini.at.contagem.d">Blocos por janela de tempo contra a Poisson e o índice de dispersão.</span></a>
-    <a class="atalho" href="#memoria"><strong data-i18n="ini.at.memoria.t">Memória</strong><span data-i18n="ini.at.memoria.d">Quem já esperou s minutos: a espera que falta muda? Dados reais, simulados e um contraexemplo.</span></a>
+    <a class="atalho" href="#memoria"><strong data-i18n="ini.at.memoria.t">Memória</strong><span data-i18n="ini.at.memoria.d">Quem já esperou s minutos: a espera que falta muda? Teste com dados reais e simulados.</span></a>
     <a class="atalho" href="#espera"><strong data-i18n="ini.at.espera.t">Espera</strong><span data-i18n="ini.at.espera.d">Qual a chance de esperar mais de X minutos? Modelo contra observado e padrão por hora do dia.</span></a>
     <a class="atalho" href="#dados"><strong data-i18n="ini.at.dados.t">Dados</strong><span data-i18n="ini.at.dados.d">Ciclos de dificuldade, o problema dos horários fora de ordem e as limitações.</span></a>
   </div>
@@ -102,7 +102,7 @@
     <div class="linha-topo">
       <div class="seg" role="group" aria-label="Origem dos intervalos" data-i18n-attr="aria-label:sim.origem">
         <button type="button" id="sim-modo-sim" aria-pressed="true" data-i18n="sim.modo.sim">Simulada (Poisson)</button>
-        <button type="button" id="sim-modo-real" aria-pressed="false" data-i18n="sim.modo.real">Série real do Bitcoin</button>
+        <button type="button" id="sim-modo-real" aria-pressed="false" data-i18n="sim.modo.real">Série real da Rede Bitcoin</button>
       </div>
       <p class="mini" id="sim-modo-txt"></p>
     </div>
@@ -141,33 +141,19 @@
 
 <!-- ============================ INTERVALOS ============================ -->
 <section id="intervalos" class="sec" aria-labelledby="int-tit">
-  <h2 id="int-tit" data-i18n="int.titulo">Intervalos: qual modelo descreve melhor?</h2>
-  <p class="lead" data-i18n-html="int.lead">Os 19.990 intervalos reais entre blocos. Escolher um modelo e mexer nos parâmetros mostra o ajuste. O <strong>AIC</strong> pontua o modelo (menor é melhor, com uma penalidade por parâmetro extra). No <strong>QQ-plot</strong>, quanto mais colados na diagonal, melhor o modelo.</p>
+  <h2 id="int-tit" data-i18n="int.titulo">Intervalos: a Exponencial descreve bem?</h2>
+  <p class="lead" data-i18n-html="int.lead">Os 19.990 intervalos reais entre blocos, com a curva Exponencial por cima. Mexer na média mostra como o ajuste muda. Na Exponencial, <strong>média e desvio-padrão são iguais</strong> e a mediana é cerca de 69% da média. No <strong>QQ-plot</strong>, quanto mais colados na diagonal, melhor o ajuste.</p>
   <div class="grade-lado">
     <div class="cartao">
-      <fieldset><legend data-i18n="int.legend.modelo">Modelo</legend>
-        <div class="seg" role="radiogroup" aria-label="Modelo" id="int-modelo" data-i18n-attr="aria-label:int.legend.modelo">
-          <button type="button" role="radio" aria-checked="true" data-m="Exponencial" data-i18n="modelo.Exponencial">Exponencial</button>
-          <button type="button" role="radio" aria-checked="false" data-m="Gama" data-i18n="modelo.Gama">Gama</button>
-          <button type="button" role="radio" aria-checked="false" data-m="Weibull" data-i18n="modelo.Weibull">Weibull</button>
-        </div>
-      </fieldset>
-      <div class="campo" id="int-c1"><label for="int-p1"><span id="int-p1-nome">Média (min)</span>: <output id="int-p1-v"></output></label><input type="range" id="int-p1" min="5" max="15" step="0.05" value="10"></div>
-      <div class="campo" id="int-c2"><label for="int-p2"><span id="int-p2-nome">Escala (min)</span>: <output id="int-p2-v"></output></label><input type="range" id="int-p2" min="1" max="20" step="0.05" value="10"></div>
+      <div class="campo" id="int-c1"><label for="int-p1"><span data-i18n="int.p.media">Média (min)</span>: <output id="int-p1-v"></output></label><input type="range" id="int-p1" min="5" max="15" step="0.05" value="10"></div>
       <div class="campo"><label for="int-bins"><span data-i18n="int.larg">Largura das barras</span>: <output id="int-bins-v"></output></label><input type="range" id="int-bins" min="1" max="6" step="0.5" value="2"></div>
-      <div class="botoes"><button type="button" class="btn primario" id="int-mv" data-i18n="int.mv">Usar máxima verossimilhança</button></div>
       <dl class="hud hud1" id="int-hud"></dl>
       <p class="msg-chave" id="int-leitura"></p>
     </div>
     <div class="coluna">
-      <div class="cartao"><h3 data-i18n="int.h.hist">Histograma e curva do modelo</h3><canvas id="int-hist" class="grafico grafico-g" role="img" aria-label="Histograma dos intervalos reais com a densidade do modelo escolhido" data-i18n-attr="aria-label:int.cv.hist"></canvas></div>
-      <div class="cartao"><h3 data-i18n="int.h.qq">QQ-plot: quantis reais contra quantis do modelo</h3><canvas id="int-qq" class="grafico grafico-g" role="img" aria-label="Gráfico quantil-quantil dos intervalos reais contra o modelo escolhido" data-i18n-attr="aria-label:int.cv.qq"></canvas></div>
+      <div class="cartao"><h3 data-i18n="int.h.hist">Histograma e curva Exponencial</h3><canvas id="int-hist" class="grafico grafico-g" role="img" aria-label="Histograma dos intervalos reais com a densidade Exponencial" data-i18n-attr="aria-label:int.cv.hist"></canvas></div>
+      <div class="cartao"><h3 data-i18n="int.h.qq">QQ-plot: quantis reais contra quantis da Exponencial</h3><canvas id="int-qq" class="grafico grafico-g" role="img" aria-label="Gráfico quantil-quantil dos intervalos reais contra a Exponencial" data-i18n-attr="aria-label:int.cv.qq"></canvas></div>
     </div>
-  </div>
-  <div class="cartao">
-    <h3 data-i18n="int.h.tab">Comparação dos modelos (parâmetros por máxima verossimilhança, resultados do Python)</h3>
-    <div class="rolagem"><table class="tab" id="int-tab"><thead><tr><th data-i18n="int.legend.modelo">Modelo</th><th data-i18n="int.th.par">Parâmetros</th><th>AIC</th><th>ΔAIC</th><th>BIC</th></tr></thead><tbody></tbody></table></div>
-    <p class="mini" data-i18n="int.nota">A Gama e a Weibull têm forma ≈ 1, que é exatamente a Exponencial. A log-normal (também testada no trabalho) fica bem pior.</p>
   </div>
 </section>
 
@@ -194,15 +180,14 @@
 
 <!-- ============================ MEMÓRIA ============================ -->
 <section id="memoria" class="sec" aria-labelledby="mem-tit">
-  <h2 id="mem-tit" data-i18n="mem.titulo">Ausência de memória: esperar mais ajuda?</h2>
-  <p class="lead" data-i18n-html="mem.lead">Na Exponencial, <strong>quem já esperou s minutos não está “mais perto” do próximo bloco</strong>: a espera que falta tem a mesma distribuição de uma espera nova. Abaixo, a curva azul é a chance de esperar mais de x minutos desde um bloco; a vermelha é a mesma chance <strong>para quem já esperou s</strong>. Se coincidem, não há memória.</p>
+  <h2 id="mem-tit" data-i18n="mem.titulo">Teste da memória: esperar mais ajuda?</h2>
+  <p class="lead" data-i18n-html="mem.lead">Na Exponencial, <strong>quem já esperou s minutos não está “mais perto” do próximo bloco</strong>: a espera que falta tem a mesma distribuição de uma espera nova. Abaixo, a curva azul é a <strong>probabilidade simples</strong> de esperar mais de x minutos desde um bloco; a vermelha é a <strong>probabilidade condicional</strong> para quem já esperou s. Se coincidem, não há memória.</p>
   <div class="grade-lado">
     <div class="cartao">
       <fieldset><legend data-i18n="mem.legend.dados">Dados</legend>
         <div class="seg seg-v" role="radiogroup" aria-label="Fonte dos dados" id="mem-fonte" data-i18n-attr="aria-label:mem.fonte">
-          <button type="button" role="radio" aria-checked="true" data-f="real" data-i18n="mem.f.real">Real (Bitcoin)</button>
+          <button type="button" role="radio" aria-checked="true" data-f="real" data-i18n="mem.f.real">Real (Rede Bitcoin)</button>
           <button type="button" role="radio" aria-checked="false" data-f="exp" data-i18n="mem.f.exp">Simulado: Exponencial</button>
-          <button type="button" role="radio" aria-checked="false" data-f="gama" data-i18n="mem.f.gama">Contraexemplo: Gama (forma 3)</button>
         </div>
       </fieldset>
       <div class="campo"><label for="mem-s"><span data-i18n="mem.s">Já esperou s</span> = <output id="mem-s-v"></output></label><input type="range" id="mem-s" min="0" max="60" step="1" value="20"></div>
@@ -212,7 +197,7 @@
       <p class="msg-chave" id="mem-leitura"></p>
     </div>
     <div class="coluna">
-      <div class="cartao"><h3 data-i18n="mem.h.graf">Chance de a espera passar de x minutos</h3><canvas id="mem-graf" class="grafico grafico-g" role="img" aria-label="Curvas de sobrevivência incondicional e condicional a já ter esperado s minutos" data-i18n-attr="aria-label:mem.cv"></canvas></div>
+      <div class="cartao"><h3 data-i18n="mem.h.graf">Chance de a espera passar de x minutos</h3><canvas id="mem-graf" class="grafico grafico-g" role="img" aria-label="Curvas de probabilidade simples e de probabilidade condicional a já ter esperado s minutos" data-i18n-attr="aria-label:mem.cv"></canvas></div>
       <div class="cartao"><h3 data-i18n="mem.h.tab">Os sete pares (s, t) testados no trabalho</h3><div class="rolagem"><table class="tab" id="mem-tab"><thead><tr><th>s (min)</th><th>t (min)</th><th data-i18n="mem.th.sobr">Sobreviventes</th><th>P(T &gt; s+t | T &gt; s)</th><th>P(T &gt; t)</th><th data-i18n="mem.th.dif">Diferença (IC 95%)</th></tr></thead><tbody></tbody></table></div><p class="mini" data-i18n="mem.nota">Células em destaque: o IC de 95% exclui o zero. Com vários testes, isso deve ser lido com cautela.</p></div>
     </div>
   </div>
@@ -225,7 +210,6 @@
   <div class="grade-lado">
     <div class="cartao">
       <div class="campo"><label for="esp-x"><span data-i18n="esp.x">Esperar mais de X</span> = <output id="esp-x-v"></output></label><input type="range" id="esp-x" min="1" max="120" step="1" value="30"></div>
-      <div class="linha-chips"><label class="chip-check"><input type="checkbox" id="esp-log"> <span data-i18n="esp.log">Escala logarítmica</span></label></div>
       <dl class="hud hud1" id="esp-hud"></dl>
       <p class="msg-chave" id="esp-leitura"></p>
     </div>
@@ -270,9 +254,9 @@
     <ul class="lista">
       <li data-i18n-html="dad.lim1"><strong>Um único período</strong> de 4,5 meses: outros períodos podem se comportar de outro jeito.</li>
       <li data-i18n-html="dad.lim2"><strong>Horário declarado pelo minerador</strong>: a ordenação é uma correção, não uma verdade. A conclusão depende dela.</li>
-      <li data-i18n-html="dad.lim3"><strong>Taxa que varia</strong> entre ciclos (a permutação indica diferença maior que o acaso) mistura taxas diferentes e explica, em parte, o pequeno excesso de esperas longas.</li>
-      <li data-i18n-html="dad.lim4"><strong>Amostra grande detecta desvio pequeno</strong>: o teste rejeita a Exponencial exata (p = 0,035), mas o desvio tem tamanho mínimo. Para uso prático, a Exponencial é uma excelente aproximação.</li>
-      <li data-i18n-html="dad.lim5"><strong>Sem causalidade</strong> e nada sobre preço ou mercado. Eventos raros (acima de 90 min: só 2 casos) têm incerteza grande.</li>
+      <li data-i18n-html="dad.lim3"><strong>Taxa que varia</strong> entre ciclos (o teste por simulação indica diferença maior que o acaso) mistura taxas diferentes e explica, em parte, o pequeno excesso de esperas longas.</li>
+      <li data-i18n-html="dad.lim4"><strong>Amostra grande detecta desvio pequeno</strong>: com 20 mil blocos, pequenas diferenças em relação à Exponencial exata ficam visíveis, mas o desvio é de tamanho mínimo. Para uso prático, a Exponencial é uma excelente aproximação.</li>
+      <li data-i18n-html="dad.lim5"><strong>Sem causalidade</strong> e nada sobre a moeda ou o mercado. Eventos raros (acima de 90 min: só 2 casos) têm incerteza grande.</li>
     </ul>
   </div>
   <div class="cartao">

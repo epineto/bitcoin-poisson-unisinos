@@ -29,17 +29,16 @@ def interagir(pg, s):
         pg.click("#sim-modo-sim"); pg.click("#sim-play"); pg.click("#sim-play")
         pg.click("#sim-1000"); pg.hover("#sim-hist", position={"x": 120, "y": 90})
     elif s == "intervalos":
-        pg.click('#int-modelo [data-m="Gama"]'); pg.fill("#int-p1", "2"); pg.dispatch_event("#int-p1", "input")
+        pg.fill("#int-p1", "12"); pg.dispatch_event("#int-p1", "input")
         pg.hover("#int-hist", position={"x": 200, "y": 120}); pg.wait_for_timeout(150)
-        pg.click('#int-modelo [data-m="Weibull"]'); pg.click("#int-mv")
-        a = pg.evaluate("window.__modulos.intervalos.__estado().aic"); assert abs(a - 295584.556) < 0.05, a
-        pg.click('#int-modelo [data-m="Exponencial"]'); pg.hover("#int-qq", position={"x": 300, "y": 150})
+        m = pg.evaluate("window.__modulos.intervalos.__estado().media"); assert abs(m - 12) < 0.01, m
+        pg.fill("#int-p1", "10"); pg.dispatch_event("#int-p1", "input"); pg.hover("#int-qq", position={"x": 300, "y": 150})
     elif s == "contagem":
         pg.fill("#con-w", "30"); pg.dispatch_event("#con-w", "input"); pg.hover("#con-barras", position={"x": 200, "y": 150})
     elif s == "memoria":
-        pg.click('#mem-fonte [data-f="gama"]'); pg.fill("#mem-s", "30"); pg.dispatch_event("#mem-s", "input"); pg.wait_for_timeout(200)
+        pg.click('#mem-fonte [data-f="exp"]'); pg.fill("#mem-s", "30"); pg.dispatch_event("#mem-s", "input"); pg.wait_for_timeout(200)
     elif s == "espera":
-        pg.fill("#esp-x", "60"); pg.dispatch_event("#esp-x", "input"); pg.check("#esp-log"); pg.hover("#esp-calor", position={"x": 200, "y": 80})
+        pg.fill("#esp-x", "60"); pg.dispatch_event("#esp-x", "input"); pg.hover("#esp-calor", position={"x": 200, "y": 80})
     elif s == "dados":
         pg.click('#dad-trat [data-t="descartar"]'); pg.hover("#dad-ciclos", position={"x": 200, "y": 120})
 

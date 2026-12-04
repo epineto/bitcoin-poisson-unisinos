@@ -1,4 +1,4 @@
-// Estatística descritiva e ferramentas numéricas do laboratório (média, dispersão, KS, QQ, histograma, contagem por janela).
+// Estatística descritiva e ferramentas numéricas do laboratório (média, dispersão, QQ, histograma, contagem por janela).
 export const soma = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s; };
 export const media = (a) => soma(a) / a.length;
 /** Variância amostral (divisor n-1), igual ao ddof=1 do numpy. */
@@ -18,16 +18,6 @@ export const ordenar = (a) => Float64Array.from(a).sort();
 export function quantil(ord, p) {
   const h = (ord.length - 1) * p, i = Math.floor(h), f = h - i;
   return i + 1 < ord.length ? ord[i] + f * (ord[i + 1] - ord[i]) : ord[i];
-}
-
-/** Estatística de Kolmogorov-Smirnov: maior distância entre a ECDF e a CDF do modelo. `ord` ordenado. */
-export function estatisticaKS(ord, cdf) {
-  const n = ord.length; let d = 0;
-  for (let i = 0; i < n; i++) {
-    const F = cdf(ord[i]);
-    d = Math.max(d, (i + 1) / n - F, F - i / n);
-  }
-  return d;
 }
 
 /** Probabilidades do QQ-plot: (i + 0,5)/m mais três pontos extras na cauda (como em analise.py). */
@@ -79,7 +69,6 @@ export function condicional(dados, s, t) {
   for (let i = 0; i < dados.length; i++) if (dados[i] > s) { n++; if (dados[i] > s + t) k++; }
   return { n, k, p: n ? k / n : NaN };
 }
-export const incondicional = (dados, t) => { let k = 0; for (let i = 0; i < dados.length; i++) if (dados[i] > t) k++; return k / dados.length; };
 
 /** IC de 95% de Wilson para uma proporção k/n. */
 export function wilson(k, n) {

@@ -17,11 +17,10 @@ export function quadro(canvas, o) {
   const L = o.L ?? 46, R = o.R ?? 12, T = o.T ?? 12, B = o.B ?? 38;
   const [x0, x1] = o.xlim, [y0, y1] = o.ylim;
   const X = (v) => L + ((v - x0) / (x1 - x0)) * (w - L - R);
-  const Y = o.ylog ? (v) => { const a = Math.log10(Math.max(v, y0)); return h - B - ((a - Math.log10(y0)) / (Math.log10(y1) - Math.log10(y0))) * (h - T - B); }
-    : (v) => h - B - ((v - y0) / (y1 - y0)) * (h - T - B);
+  const Y = (v) => h - B - ((v - y0) / (y1 - y0)) * (h - T - B);
   ctx.font = '12px Arial, sans-serif'; ctx.lineWidth = 1;
   const xt = o.xticks ?? ticks(x0, x1, w < 420 ? 4 : 6);
-  const yt = o.yticks ?? (o.ylog ? [1, 0.1, 0.01, 0.001, 0.0001].filter((v) => v >= y0 && v <= y1) : ticks(y0, y1, 5));
+  const yt = o.yticks ?? ticks(y0, y1, 5);
   ctx.strokeStyle = css('--g-grade'); ctx.fillStyle = css('--g-texto');
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
   for (const v of yt) { const y = Math.round(Y(v)) + 0.5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(w - R, y); ctx.stroke(); ctx.fillText((o.yfmt ?? fmtTick)(v), L - 5, y); }

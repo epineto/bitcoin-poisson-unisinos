@@ -35,7 +35,7 @@ export function iniciarDados(S) {
 
   function tratamento() {
     const s = R.sens_limpeza[trat];
-    $('#dad-hud').innerHTML = [[t('dad.hud.n'), fmtInt(s.n)], [t('dad.hud.media'), `${fmt(s.media_min, 2)} min`], [t('dad.hud.gama'), fmt(s.forma_gama, 3)], [t('dad.hud.ks'), fmt(s.KS, 4)], [t('dad.hud.p'), fmt(s.KS_p_boot, 3)], [t('dad.hud.p60'), `${fmt(s.P60 * 100, 3)}%`]]
+    $('#dad-hud').innerHTML = [[t('dad.hud.n'), fmtInt(s.n)], [t('dad.hud.media'), `${fmt(s.media_min, 2)} min`], [t('dad.hud.p30'), `${fmt(s.P30 * 100, 2)}%`], [t('dad.hud.p60'), `${fmt(s.P60 * 100, 3)}%`]]
       .map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
     $('#dad-trat-txt').textContent = t('dad.trat.' + trat);
   }
@@ -45,7 +45,7 @@ export function iniciarDados(S) {
     // #dad-pct fica dentro de um parágrafo traduzido por data-i18n-html: é preenchido de novo a cada troca de idioma
     $('#dad-pct').textContent = t('dad.pct', { p: fmt(R.limpeza.pct_nao_positivos, 1), a: fmtInt(R.limpeza.n_nao_positivos), b: fmtInt(R.limpeza.n_intervalos) });
     $('#dad-proto').innerHTML = [[t('dad.proto.fonte'), t('dad.proto.fonte.v')], [t('dad.proto.blocos'), t('dad.proto.blocos.v', { n: fmtInt(R.limpeza.n_blocos) })], [t('dad.proto.alturas'), t('g.faixa', { a: fmtInt(J.altura_ini), b: fmtInt(J.altura_fim) })], [t('dad.proto.periodo'), t('g.faixa', { a: dm(J.data_ini), b: dm(J.data_fim) })],
-      [t('dad.hud.n'), fmtInt(R.limpeza.n_usados)], [t('dad.proto.download'), t('dad.proto.download.v')], [t('dad.proto.sha'), 'cf5f75ce…8ef38']].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+      [t('dad.hud.n'), fmtInt(R.limpeza.n_usados)], [t('dad.proto.download'), t('dad.proto.download.v')]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   }
   textosFixos();
   onLang(() => { textosFixos(); textoCiclos(); tratamento(); desenharCiclos(); });   // o tratamento escolhido é mantido

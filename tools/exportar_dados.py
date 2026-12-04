@@ -4,8 +4,8 @@ Uso:  ~/.venvs/unisinos/bin/python tools/exportar_dados.py
 
 Saídas
   data/intervalos.json   intervalos reais em segundos (horários ordenados, intervalos nulos descartados), na ordem de chegada
-  data/resultados.json   números-chave, modelos, ausência de memória, caudas, ciclos, contagens, Monte Carlo
-  data/hora_do_dia.json  blocos por hora (UTC) por dia da semana e hora do dia, com teste de homogeneidade
+  data/resultados.json   números-chave, teste da memória, caudas, ciclos, contagens, Monte Carlo
+  data/hora_do_dia.json  blocos por hora (UTC) por dia da semana e hora do dia, com teste de hipóteses
   data/caudas_grade.json P(T > x) observado e do modelo, com IC por bootstrap (B = 1000, semente fixa), x de 1 a 120 min
 
 Somente números gerados em ../resultados (analise.py) e em ../dados/blocos.csv. Nenhuma credencial é lida.
@@ -54,19 +54,15 @@ def main():
                                 "descricao": "Diferenças entre horários de bloco ordenados, sem os intervalos nulos (tratamento principal).",
                                 "intervalos": [int(v) for v in t]})
 
-    modelos = tabela("modelos_aic_bic.csv", 4)
-    for m in modelos:
-        m["parametros"] = json.loads(m["parametros"]) if isinstance(m["parametros"], str) else m["parametros"]
-
     mc = pd.read_csv(RES / "mc_dispersao_nula.csv").indice_dispersao.to_numpy()
     cont, bins = np.histogram(mc, bins=np.linspace(0.9, 1.1, 41))
     ciclos = tabela("ciclos.csv", 5)
     res = {
-        "janela": resumo["janela"], "limpeza": resumo["limpeza"], "sens_limpeza": resumo["sens_limpeza"],
-        "descritiva": resumo["descritiva"], "exp": resumo["exp"], "gama": resumo["gama"], "weibull_forma": resumo["weibull_forma"],
-        "ajuste": resumo["ajuste"], "contagem": resumo["contagem"], "ciclos_resumo": resumo["ciclos"], "mediantime": resumo["mediantime"],
+        "janela": resumo["janela"], "limpeza": resumo["limpeza"], "sens_limpeza": {k: ({c: x for c, x in d_.items() if c not in ("forma_gama", "KS", "KS_p_boot")} if isinstance(d_, dict) else d_) for k, d_ in resumo["sens_limpeza"].items()},
+        "descritiva": resumo["descritiva"], "exp": resumo["exp"],
+        "contagem": resumo["contagem"], "ciclos_resumo": resumo["ciclos"], "mediantime": resumo["mediantime"],
         "mc": resumo["mc"], "cobertura": resumo["cobertura"],
-        "modelos": modelos, "ausencia_memoria": tabela("ausencia_memoria.csv"), "caudas": tabela("caudas.csv"),
+        "ausencia_memoria": tabela("ausencia_memoria.csv"), "caudas": tabela("caudas.csv"),
         "ciclos": ciclos, "contagem_vs_poisson": tabela("contagem_vs_poisson.csv"),
         "mc_dispersao_hist": {"limites": arred(bins, 4), "contagens": [int(c) for c in cont], "n": int(len(mc))},
     }

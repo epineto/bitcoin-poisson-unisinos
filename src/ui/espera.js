@@ -23,18 +23,16 @@ export function iniciarEspera(S) {
     desenhar();
   }
   function desenharGraf() {
-    const log = $('#esp-log').checked, f = (v) => (log && v <= 0 ? NaN : v);
     const xs = L.map((r) => r[0]);
-    const q = quadro(cg, { xlim: [0, 120], ylim: [log ? 1e-4 : 0, 1], ylog: log, xlabel: tr('esp.ax.x'), ylabel: tr('esp.ax.y'), xticks: [0, 20, 40, 60, 80, 100, 120], yfmt: (v) => (v >= 0.01 ? fmt(v * 100, 0) : fmt(v * 100, v >= 0.001 ? 1 : 2)) + '%', L: 56 });
+    const q = quadro(cg, { xlim: [0, 120], ylim: [0, 1], xlabel: tr('esp.ax.x'), ylabel: tr('esp.ax.y'), xticks: [0, 20, 40, 60, 80, 100, 120], yfmt: (v) => fmt(v * 100, 0) + '%', L: 56 });
     cg.__q = q;
-    if (!log) { banda(q, xs, L.map((r) => r[5]), L.map((r) => r[6]), css('--c-mod') + '44'); banda(q, xs, L.map((r) => r[2]), L.map((r) => r[3]), css('--c-obs') + '44'); }
-    else { linha(q, xs, L.map((r) => f(r[5])), { cor: css('--c-mod'), largura: 1, tracejado: [3, 3] }); linha(q, xs, L.map((r) => f(r[6])), { cor: css('--c-mod'), largura: 1, tracejado: [3, 3] }); }
-    linha(q, xs, L.map((r) => f(r[4])), { cor: css('--c-mod'), largura: 3 });
-    linha(q, xs, L.map((r) => f(r[1])), { cor: css('--c-obs'), largura: 2.5 });
+    banda(q, xs, L.map((r) => r[5]), L.map((r) => r[6]), css('--c-mod') + '44'); banda(q, xs, L.map((r) => r[2]), L.map((r) => r[3]), css('--c-obs') + '44');
+    linha(q, xs, L.map((r) => r[4]), { cor: css('--c-mod'), largura: 3 });
+    linha(q, xs, L.map((r) => r[1]), { cor: css('--c-obs'), largura: 2.5 });
     const x = X(), { ctx } = q;
     ctx.save(); ctx.strokeStyle = css('--texto'); ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(q.X(x), q.T); ctx.lineTo(q.X(x), q.h - q.B); ctx.stroke(); ctx.restore();
     const r = lin(x - 1);
-    for (const [v, cor] of [[r.mod, css('--c-mod')], [r.obs, css('--c-obs')]]) if (!(log && v <= 0)) { ctx.fillStyle = cor; ctx.strokeStyle = css('--cartao'); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.X(x), q.Y(v), 5, 0, 7); ctx.fill(); ctx.stroke(); }
+    for (const [v, cor] of [[r.mod, css('--c-mod')], [r.obs, css('--c-obs')]]) { ctx.fillStyle = cor; ctx.strokeStyle = css('--cartao'); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.X(x), q.Y(v), 5, 0, 7); ctx.fill(); ctx.stroke(); }
     legenda(q, [{ nome: tr('esp.leg.mod'), cor: css('--c-mod') }, { nome: tr('esp.leg.obs'), cor: css('--c-obs') }]);
   }
   function desenharHora() {
@@ -80,14 +78,13 @@ export function iniciarEspera(S) {
     const hora = Math.floor(q.x0 + ((px - q.L) / (q.w - q.L - q.R)) * (q.x1 - q.x0)), d = Math.floor((py - q.T) / (q.Y(0) - q.Y(1))); if (hora < 0 || hora > 23 || d < 0 || d > 6) return null;
     return { x: q.X(hora + 0.5), y: Math.max(4, py - 50), html: `<b>${tr('esp.dica.dia', { d: tr('dia.' + H.dias[d]), h: String(hora).padStart(2, '0') })}</b>${tr('esp.dica.media')} <b style="display:inline">${tr('esp.dica.mhora', { v: fmt(H.grade[d][hora], 2) })}</b><br>${tr('esp.dica.nh', { n: fmtInt(H.grade_n[d][hora]) })}` };
   });
-  $('#esp-log').addEventListener('change', desenhar);
   const teste = H.teste_hora;
   const textoHora = () => {
-    $('#esp-hora-txt').textContent = tr('esp.t.pre', { chi: fmt(teste.estatistica, 1), gl: teste.gl, p: teste.p < 0.001 ? tr('esp.t.menor') : tr('esp.t.igual', { v: fmt(teste.p, 3) }) })
+    $('#esp-hora-txt').textContent = tr('esp.t.pre', { chi: fmt(teste.estatistica, 1), p: teste.p < 0.001 ? tr('esp.t.menor') : tr('esp.t.igual', { v: fmt(teste.p, 3) }) })
       + (teste.p > 0.05 ? tr('esp.t.sem') : tr('esp.t.com')) + tr('esp.t.calor', { n: fmtInt(H.n_horas / 168) });
   };
   textoHora();
-  onLang(() => { textoHora(); atualizar(); });   // o valor de X e a escala logarítmica escolhidos são mantidos
+  onLang(() => { textoHora(); atualizar(); });   // o valor de X escolhido é mantido
   atualizar();
   return { ativar: desenhar, __estado: () => ({ x: X() }) };
 }

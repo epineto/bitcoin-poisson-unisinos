@@ -14,13 +14,6 @@ export function mulberry32(semente) {
 /** Sorteio Exponencial com média `media` (método da inversa); u em [0, 1). */
 export const sortearExp = (u, media) => -Math.log(1 - u) * media;
 
-/** Sorteio Gama com forma inteira `k` e média `media` (soma de k Exponenciais). */
-export function sortearGamaInt(rnd, k, media) {
-  let s = 0;
-  for (let i = 0; i < k; i++) s += sortearExp(rnd(), media / k);
-  return s;
-}
-
 /** Transforma texto livre em semente inteira positiva. */
 export function semente(txt) {
   const n = Math.abs(Math.trunc(Number(txt)));
